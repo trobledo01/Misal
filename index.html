@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Liturgia del Día — Rito Romano Mexicano</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cinzel:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --lit-color: #3A7D44;
+    --lit-light: #e8f5e0;
+    --lit-border: #5aab62;
+    --lit-text: #1a3d12;
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --surface2: #f9f7f4;
+    --text: #1a1a1a;
+    --text2: #5a5a5a;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.06);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a;
+      --surface: #252525;
+      --surface2: #2e2e2e;
+      --text: #f0ece4;
+      --text2: #999;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.06);
+    }
+  }
+
+  body {
+    font-family: 'EB Garamond', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 0 4rem;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--lit-color);
+    padding: 1.6rem 1.5rem 1.2rem;
+    border-radius: 0 0 var(--radius) var(--radius);
+    color: #fff;
+    text-align: center;
+    transition: background 0.5s ease;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  }
+
+  .header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.95;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .header .tiempo-label {
+    font-style: italic;
+    font-size: 14px;
+    opacity: 0.82;
+    margin-bottom: 1rem;
+  }
+
+  .calendar-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .date-input {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.4);
+    color: #fff;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    outline: none;
+    width: 155px;
+    text-align: center;
+    transition: background 0.15s;
+  }
+  .date-input:hover { background: rgba(255,255,255,0.25); }
+  .date-input::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+  .nav-btn {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.3); }
+
+  .today-btn {
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.4);
+    color: #fff;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.15s;
+  }
+  .today-btn:hover { background: rgba(255,255,255,0.35); }
+
+  .color-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.7);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.06em;
+    padding: 2px 9px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    vertical-align: middle;
+  }
+
+  /* CONTENT */
+  .content { padding: 1.5rem 1rem 0; }
+
+  .day-title {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-align: center;
+    margin-bottom: 1.4rem;
+  }
+
+  /* SECTION CARDS */
+  .section-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.9rem;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1.2rem;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface2);
+    border-bottom: 0.5px solid transparent;
+    transition: background 0.15s, border-color 0.3s;
+  }
+  .section-header:hover { filter: brightness(0.97); }
+  .section-header.open { border-bottom-color: var(--border2); }
+
+  .section-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--lit-color);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.5s;
+  }
+  .section-icon svg { width: 14px; height: 14px; fill: #fff; }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .chevron {
+    width: 16px; height: 16px;
+    color: var(--text2);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  .section-body {
+    padding: 1.1rem 1.25rem 1.3rem;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+  .section-body.open { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+  /* RITUAL BLOCKS */
+  .ritual-block {
+    margin-bottom: 1.1rem;
+    padding-bottom: 1rem;
+    border-bottom: 0.5px solid var(--border2);
+  }
+  .ritual-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .ritual-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--lit-color);
+    margin-bottom: 4px;
+    transition: color 0.5s;
+  }
+
+  .ritual-ref {
+    font-size: 13px;
+    color: var(--text2);
+    font-style: italic;
+    margin-bottom: 6px;
+  }
+
+  .ritual-text {
+    font-size: 15px;
+    line-height: 1.78;
+    color: var(--text);
+  }
+
+  .antiphon-box {
+    background: var(--lit-light);
+    border-left: 3px solid var(--lit-color);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.6rem 1rem;
+    margin: 0.5rem 0;
+    font-style: italic;
+    font-size: 14.5px;
+    color: var(--lit-text);
+    line-height: 1.7;
+    transition: background 0.5s, border-color 0.5s, color 0.5s;
+  }
+
+  .response-box {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 3px 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+  .response-role {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--lit-color);
+    min-width: 28px;
+    padding-top: 3px;
+    flex-shrink: 0;
+    transition: color 0.5s;
+    letter-spacing: 0.05em;
+  }
+
+  /* LOADING / ERROR */
+  .loading-msg, .error-msg {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    font-style: italic;
+    color: var(--text2);
+    font-size: 15px;
+  }
+  .spinner {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--lit-color);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 0.8rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .italic-note { font-size: 13px; font-style: italic; color: var(--text2); margin-bottom: 6px; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text2);
+    font-style: italic;
+    padding: 1.5rem 1rem 0;
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="header" id="header">
+    <h1><span class="color-dot" id="dot"></span>Liturgia del Día</h1>
+    <div class="tiempo-label" id="tiempo-label">Calculando tiempo litúrgico…</div>
+    <div class="calendar-wrap">
+      <button class="nav-btn" id="prev-day" title="Día anterior">&#8249;</button>
+      <input type="date" class="date-input" id="date-picker" />
+      <button class="nav-btn" id="next-day" title="Día siguiente">&#8250;</button>
+      <button class="today-btn" id="today-btn">Hoy</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="day-title" id="day-title"></div>
+    <div id="liturgy-content">
+      <div class="loading-msg"><div class="spinner"></div><br>Preparando la liturgia del día…</div>
+    </div>
+    <div class="footer">Liturgia según el Misal Romano — Edición Mexicana</div>
+  </div>
+
+</div>
+
+<script>
+/* ============================
+   COLORES LITÚRGICOS
+   ============================ */
+const COLORS = {
+  morado: { bg:'#6B3FA0', light:'#f0e8f8', border:'#9b6fc4', text:'#3a1a6a', name:'Adviento / Cuaresma' },
+  verde:  { bg:'#3A7D44', light:'#e8f5e0', border:'#5aab62', text:'#1a3d12', name:'Tiempo Ordinario' },
+  blanco: { bg:'#8B7355', light:'#faf6ef', border:'#c4aa80', text:'#4a3520', name:'Navidad / Pascua' },
+  rojo:   { bg:'#B22222', light:'#fdecea', border:'#cc4444', text:'#5a0a0a', name:'Mártires / Pentecostés' },
+  rosado: { bg:'#C2679A', light:'#fceef6', border:'#d48ab5', text:'#6a2050', name:'Laetare / Gaudete' },
+  negro:  { bg:'#3C3C3C', light:'#f0f0f0', border:'#888888', text:'#111111', name:'Viernes Santo' },
+};
+
+/* ============================
+   CÁLCULO LITÚRGICO
+   ============================ */
+function easter(yr) {
+  const a=yr%19, b=Math.floor(yr/100), c=yr%100,
+        d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25),
+        g=Math.floor((b-f+1)/3), h=(19*a+b-d-g+15)%30,
+        i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7,
+        m=Math.floor((a+11*h+22*l)/451),
+        mo=Math.floor((h+l-7*m+114)/31),
+        dy=((h+l-7*m+114)%31)+1;
+  return new Date(yr, mo-1, dy);
+}
+function addDays(base, n) { const d=new Date(base); d.setDate(d.getDate()+n); return d; }
+function sameDay(a,b) { return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(); }
+function between(d,a,b) { return d>=a && d<b; }
+
+function getLiturgicalInfo(date) {
+  const y = date.getFullYear(), m = date.getMonth()+1, d = date.getDate(), dow = date.getDay();
+  const e = easter(y);
+  const palm  = addDays(e,-7), ashWed = addDays(e,-46), pent = addDays(e,49);
+  const laetare = addDays(e,-21), ascension = addDays(e,39);
+
+  // Adviento: 4 domingos antes de Navidad
+  const christmas = new Date(y,11,25);
+  const cDow = christmas.getDay();
+  const dToSun = cDow===0?0:7-cDow;
+  const advent4 = new Date(christmas); advent4.setDate(25-dToSun);
+  const advent1 = addDays(advent4,-21);
+
+  // Fiestas fijas
+  if(sameDay(date,new Date(y,11,12))) return {color:'blanco',name:'Nuestra Señora de Guadalupe',desc:'Fiesta Nacional'};
+  if(sameDay(date,new Date(y,11,25))) return {color:'blanco',name:'Natividad del Señor',desc:'Navidad'};
+  if(sameDay(date,new Date(y,0,1)))   return {color:'blanco',name:'Santa María, Madre de Dios',desc:'Solemnidad'};
+  if(sameDay(date,new Date(y,0,6)))   return {color:'blanco',name:'Epifanía del Señor',desc:'Solemnidad'};
+  if(sameDay(date,new Date(y,10,1)))  return {color:'blanco',name:'Todos los Santos',desc:'Solemnidad'};
+  if(sameDay(date,new Date(y,10,2)))  return {color:'negro',name:'Fieles Difuntos',desc:'Conmemoración'};
+
+  // Fiestas móviles
+  if(sameDay(date,palm))       return {color:'rojo',  name:'Domingo de Ramos',desc:'Pasión del Señor'};
+  if(sameDay(date,addDays(e,-3))) return {color:'blanco',name:'Jueves Santo',desc:'Misa de la Cena del Señor'};
+  if(sameDay(date,addDays(e,-2))) return {color:'negro',name:'Viernes Santo',desc:'Pasión del Señor'};
+  if(sameDay(date,e))          return {color:'blanco',name:'Domingo de Pascua',desc:'Resurrección del Señor'};
+  if(sameDay(date,laetare))    return {color:'rosado',name:'Domingo Laetare',desc:'IV de Cuaresma'};
+  if(sameDay(date,ascension))  return {color:'blanco',name:'Ascensión del Señor',desc:'Solemnidad'};
+  if(sameDay(date,pent))       return {color:'rojo',  name:'Pentecostés',desc:'Solemnidad'};
+  if(sameDay(date,addDays(pent,7)))  return {color:'blanco',name:'Santísima Trinidad',desc:'Solemnidad'};
+  if(sameDay(date,addDays(pent,11))) return {color:'blanco',name:'Corpus Christi',desc:'Solemnidad'};
+
+  // Gaudete (3er domingo de adviento)
+  const gaudete = addDays(advent1,14);
+  if(sameDay(date,gaudete)) return {color:'rosado',name:'Domingo Gaudete',desc:'III de Adviento'};
+
+  // Cuaresma
+  if(between(date,ashWed,e)) {
+    if(dow===0) {
+      const w=Math.round((date-ashWed)/(7*86400000));
+      return {color:'morado',name:`${w}° Domingo de Cuaresma`,desc:'Cuaresma'};
+    }
+    return {color:'morado',name:'Feria de Cuaresma',desc:'Cuaresma'};
+  }
+
+  // Adviento
+  if(between(date,advent1,new Date(y,11,25))) {
+    if(dow===0) {
+      const w=Math.round((date-advent1)/(7*86400000))+1;
+      return {color:'morado',name:`${w}° Domingo de Adviento`,desc:'Adviento'};
+    }
+    return {color:'morado',name:'Feria de Adviento',desc:'Adviento'};
+  }
+
+  // Navidad
+  if(between(date,new Date(y,11,25),new Date(y+1,0,7))) return {color:'blanco',name:'Tiempo de Navidad',desc:'Navidad'};
+  if(m===1 && d<=6) return {color:'blanco',name:'Tiempo de Navidad',desc:'Navidad'};
+
+  // Pascual
+  if(between(date,e,pent)) {
+    if(dow===0) {
+      const w=Math.round((date-e)/(7*86400000))+1;
+      return {color:'blanco',name:`${w}° Domingo de Pascua`,desc:'Tiempo Pascual'};
+    }
+    return {color:'blanco',name:'Feria del Tiempo Pascual',desc:'Tiempo Pascual'};
+  }
+
+  // Ordinario
+  if(dow===0) {
+    const epiphany=new Date(y,0,7);
+    let ord=Math.floor((date-epiphany)/(7*86400000))+2;
+    if(date>pent) { const ordStart=addDays(pent,7); ord=Math.floor((date-ordStart)/(7*86400000))+Math.round((pent-epiphany)/(7*86400000))+1; }
+    return {color:'verde',name:`${ord}° Domingo Ordinario`,desc:'Tiempo Ordinario'};
+  }
+  return {color:'verde',name:'Feria del Tiempo Ordinario',desc:'Tiempo Ordinario'};
+}
+
+/* ============================
+   UTILIDADES DE FECHA
+   ============================ */
+const weekDays = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const months   = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const formatDate = d => `${weekDays[d.getDay()]}, ${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`;
+const toInput  = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fromInput = v => { const [y,m,d]=v.split('-').map(Number); return new Date(y,m-1,d); };
+
+/* ============================
+   TEMA
+   ============================ */
+function applyTheme(colorKey) {
+  const c = COLORS[colorKey];
+  const root = document.documentElement;
+  root.style.setProperty('--lit-color', c.bg);
+  root.style.setProperty('--lit-light', c.light);
+  root.style.setProperty('--lit-border', c.border);
+  root.style.setProperty('--lit-text',  c.text);
+  document.getElementById('header').style.background = c.bg;
+}
+
+/* ============================
+   CONSTRUCCIÓN DE HTML
+   ============================ */
+const sections = [
+  { id:'ritos',      title:'Ritos Iniciales',         icon:'<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>' },
+  { id:'palabra',    title:'Liturgia de la Palabra',   icon:'<path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 14H8v-2h8v2zm0-4H8v-2h8v2zm0-4H8V6h8v2z"/>' },
+  { id:'eucaristia', title:'Liturgia de la Eucaristía',icon:'<path d="M17.5 4.5c-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5-1.45 0-2.99.22-4.28.79C1.49 5.62 1 6.33 1 7.14v11.28c0 1.3 1.22 2.26 2.48 1.94.98-.25 2.02-.36 3.02-.36 1.56 0 3.22.26 4.56.92.6.29 1.28.29 1.87 0 1.34-.67 3-.92 4.56-.92 1 0 2.04.11 3.02.36 1.26.33 2.48-.63 2.48-1.94V7.14c0-.81-.49-1.52-1.22-1.85C20.49 4.72 18.95 4.5 17.5 4.5z"/>' },
+];
+
+function makeSection(sec, content, open=false) {
+  return `
+  <div class="section-card" id="card-${sec.id}">
+    <div class="section-header${open?' open':''}" onclick="toggleSection('${sec.id}')">
+      <div class="section-icon"><svg viewBox="0 0 24 24" width="14" height="14">${sec.icon}</svg></div>
+      <span class="section-title">${sec.title}</span>
+      <svg class="chevron${open?' open':''}" id="chev-${sec.id}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="section-body${open?' open':''}" id="body-${sec.id}">${content}</div>
+  </div>`;
+}
+
+function block(label, ref, content) {
+  return `<div class="ritual-block">
+    <div class="ritual-label">${label}</div>
+    ${ref ? `<div class="ritual-ref">${ref}</div>` : ''}
+    <div class="ritual-text">${content}</div>
+  </div>`;
+}
+function antiphon(text) {
+  return `<div class="antiphon-box">${text}</div>`;
+}
+function resp(role, text) {
+  return `<div class="response-box"><span class="response-role">${role}.</span><span>${text}</span></div>`;
+}
+function italicNote(text) { return `<div class="italic-note">${text}</div>`; }
+
+/* ============================
+   RENDER DE LITURGIA
+   ============================ */
+function renderLiturgy(lit) {
+  const r = lit.ritos, w = lit.palabra, e = lit.eucaristia;
+
+  // Ritos iniciales
+  const ritosHTML =
+    block('Antífona de Entrada', '', antiphon(r.antifona_entrada)) +
+    block('Acto Penitencial', '', resp('T', r.acto_penitencial)) +
+    block('Gloria', '', italicNote(r.gloria)) +
+    block('Oración Colecta', '', r.oracion_colecta);
+
+  // Liturgia de la Palabra
+  let palabraHTML =
+    block('Primera Lectura', w.primera_lectura.ref,
+      italicNote(w.primera_lectura.titulo) + w.primera_lectura.texto);
+
+  palabraHTML += block('Salmo Responsorial', w.salmo.ref,
+    antiphon(w.salmo.antifona) +
+    w.salmo.estrofas.map(s=>`<p style="font-size:14.5px;line-height:1.75;margin:5px 0">${s}</p>`).join(''));
+
+  if(w.segunda_lectura && w.segunda_lectura.ref) {
+    palabraHTML += block('Segunda Lectura', w.segunda_lectura.ref,
+      italicNote(w.segunda_lectura.titulo) + (w.segunda_lectura.texto||''));
+  }
+
+  palabraHTML +=
+    block('Aclamación antes del Evangelio', '', antiphon(w.aleluya)) +
+    block('Evangelio', w.evangelio.ref,
+      italicNote(w.evangelio.titulo) + w.evangelio.texto) +
+    block('Credo', '', italicNote(w.credo));
+
+  // Liturgia eucarística
+  const eucaristiaHTML =
+    block('Oración de los Fieles', '', italicNote(e.oracion_fieles)) +
+    block('Antífona de Ofertorio', '', antiphon(e.antifona_ofertorio)) +
+    block('Oración sobre las Ofrendas', '', e.oracion_sobre_ofrendas) +
+    block('Prefacio', '', italicNote(e.prefacio)) +
+    block('Antífona de Comunión', '', antiphon(e.antifona_comunion)) +
+    block('Oración después de la Comunión', '', e.oracion_poscomunion);
+
+  document.getElementById('liturgy-content').innerHTML =
+    makeSection(sections[0], ritosHTML, true) +
+    makeSection(sections[1], palabraHTML, false) +
+    makeSection(sections[2], eucaristiaHTML, false);
+}
+
+/* ============================
+   LLAMADA A LA API
+   ============================ */
+async function loadLiturgy(date) {
+  const info = getLiturgicalInfo(date);
+  applyTheme(info.color);
+
+  document.getElementById('tiempo-label').innerHTML =
+    `<span class="badge">${info.desc}</span>&nbsp; ${info.name}`;
+  document.getElementById('day-title').textContent = formatDate(date);
+  document.getElementById('liturgy-content').innerHTML =
+    `<div class="loading-msg"><div class="spinner"></div><br>Consultando el leccionario…</div>`;
+
+  const dateStr = `${date.getDate()} de ${months[date.getMonth()]} de ${date.getFullYear()}`;
+  const colorDesc = COLORS[info.color].name;
+
+  const prompt = `Eres un experto en liturgia católica mexicana. Para el día ${dateStr} (${info.name}, ${info.desc}, color litúrgico: ${colorDesc}), proporciona la liturgia del día según el MISAL ROMANO edición mexicana y el Leccionario para México.
+
+Responde ÚNICAMENTE con un objeto JSON válido, sin backticks, sin texto extra, con esta estructura exacta:
+{
+  "ritos": {
+    "antifona_entrada": "texto de la antífona",
+    "acto_penitencial": "Señor, ten piedad. Cristo, ten piedad. Señor, ten piedad.",
+    "gloria": "breve indicación si se dice o no y por qué",
+    "oracion_colecta": "texto de la oración colecta del día"
+  },
+  "palabra": {
+    "primera_lectura": { "ref": "Libro capítulo:versículos", "titulo": "título breve", "texto": "primeras 70-80 palabras del texto…" },
+    "salmo": { "ref": "Salmo N", "antifona": "antífona del salmo responsorial", "estrofas": ["estrofa 1","estrofa 2","estrofa 3"] },
+    "segunda_lectura": { "ref": "referencia o null si no aplica", "titulo": "título o null", "texto": "primeras 70 palabras o null" },
+    "aleluya": "versículo del aleluya o aclamación alternativa en cuaresma",
+    "evangelio": { "ref": "Evangelio según san N N:N-N", "titulo": "título breve", "texto": "primeras 70-80 palabras del evangelio…" },
+    "credo": "Se dice / No se dice y breve indicación del motivo"
+  },
+  "eucaristia": {
+    "oracion_fieles": "breve indicación de las intenciones propias del tiempo",
+    "antifona_ofertorio": "texto de la antífona de ofertorio",
+    "oracion_sobre_ofrendas": "texto de la oración sobre las ofrendas",
+    "prefacio": "Título del prefacio apropiado para este día",
+    "antifona_comunion": "texto de la antífona de comunión",
+    "oracion_poscomunion": "texto de la oración poscomunión"
+  }
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const raw = data.content.map(i => i.text || '').join('');
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const lit = JSON.parse(clean);
+    renderLiturgy(lit);
+  } catch(err) {
+    document.getElementById('liturgy-content').innerHTML =
+      `<div class="error-msg">
+        No se pudo cargar la liturgia del día.<br>
+        <small style="font-size:12px;opacity:0.7">${err.message}</small><br><br>
+        <button onclick="loadLiturgy(currentDate)" style="
+          font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.06em;
+          padding:6px 16px; border-radius:8px; cursor:pointer;
+          background:var(--lit-color); color:#fff; border:none;">
+          Reintentar
+        </button>
+      </div>`;
+  }
+}
+
+/* ============================
+   TOGGLE SECCIONES
+   ============================ */
+function toggleSection(id) {
+  const body = document.getElementById('body-'+id);
+  const chev = document.getElementById('chev-'+id);
+  const hdr  = body.previousElementSibling;
+  const open = body.classList.contains('open');
+  body.classList.toggle('open', !open);
+  chev.classList.toggle('open', !open);
+  hdr.classList.toggle('open',  !open);
+}
+
+/* ============================
+   CONTROLES DE FECHA
+   ============================ */
+let currentDate = new Date(); currentDate.setHours(0,0,0,0);
+const picker = document.getElementById('date-picker');
+picker.value = toInput(currentDate);
+
+picker.addEventListener('change', () => {
+  currentDate = fromInput(picker.value);
+  loadLiturgy(currentDate);
+});
+document.getElementById('prev-day').addEventListener('click', () => {
+  currentDate.setDate(currentDate.getDate()-1);
+  picker.value = toInput(currentDate);
+  loadLiturgy(currentDate);
+});
+document.getElementById('next-day').addEventListener('click', () => {
+  currentDate.setDate(currentDate.getDate()+1);
+  picker.value = toInput(currentDate);
+  loadLiturgy(currentDate);
+});
+document.getElementById('today-btn').addEventListener('click', () => {
+  currentDate = new Date(); currentDate.setHours(0,0,0,0);
+  picker.value = toInput(currentDate);
+  loadLiturgy(currentDate);
+});
+
+// Inicio
+loadLiturgy(currentDate);
+</script>
+</body>
+</html>
